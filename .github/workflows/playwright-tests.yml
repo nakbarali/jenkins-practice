@@ -1,4 +1,4 @@
-# Run the tests on pushes and pull requests to main, on a daily schedule, or manually.
+# Run the tests on pushes to main, merged pull requests, on a daily schedule, or manually.
 on:
   push:
     branches:
@@ -7,9 +7,7 @@ on:
     branches:
       - main
     types:
-      - opened
-      - synchronize
-      - reopened
+      - closed
   schedule:
     # 17:00 UTC is 12:00 PM Eastern Standard Time, and 1:00 PM Eastern during daylight saving time (summer).
     - cron: '0 17 * * *'
@@ -21,6 +19,7 @@ jobs:
     name: Run Playwright tests
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    if: github.event_name != 'pull_request' || github.event.pull_request.merged == true
 
     # Set up Node.js, install dependencies and browsers, then run the tests.
     steps:
